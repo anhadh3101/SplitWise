@@ -3,6 +3,10 @@ import { NextResponse } from "next/server";
 import { auth0 } from "@/lib/auth0";
 
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/api/webhooks/stripe")) {
+    return NextResponse.next();
+  }
+
   const authRes = await auth0.middleware(request);
 
   if (request.nextUrl.pathname.startsWith("/auth")) {
@@ -22,6 +26,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|api/webhooks/stripe).*)",
   ],
 };
