@@ -13,7 +13,7 @@ export const auth0 = new Auth0Client({
     }
 
     return NextResponse.redirect(
-      new URL(ctx.returnTo || "/", ctx.appBaseUrl!).toString()
+      new URL(ctx.returnTo || "/groups", ctx.appBaseUrl!).toString()
     );
   },
 });
