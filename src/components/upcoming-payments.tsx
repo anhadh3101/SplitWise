@@ -15,6 +15,7 @@ type UpcomingPaymentsProps = {
   currentUserId: string;
   paymentMethodReady: boolean;
   creditorReadyByUserId: Record<string, boolean>;
+  memberNamesByUserId: Record<string, string>;
 };
 
 export function UpcomingPayments({
@@ -23,6 +24,7 @@ export function UpcomingPayments({
   currentUserId,
   paymentMethodReady,
   creditorReadyByUserId,
+  memberNamesByUserId,
 }: UpcomingPaymentsProps) {
   const router = useRouter();
   const [pendingKey, setPendingKey] = useState<string | null>(null);
@@ -78,8 +80,13 @@ export function UpcomingPayments({
   }
 
   function describeDebt(debt: SimplifiedDebt): string {
-    const fromLabel = formatMemberLabel(debt.from_user, currentUserId);
-    const toLabel = formatMemberLabel(debt.to_user, currentUserId);
+    const labelFor = (userId: string) =>
+      userId === currentUserId
+        ? "You"
+        : memberNamesByUserId[userId] ??
+          formatMemberLabel(userId, currentUserId);
+    const fromLabel = labelFor(debt.from_user);
+    const toLabel = labelFor(debt.to_user);
 
     if (debt.from_user === currentUserId) {
       return `You owe ${toLabel}`;
@@ -111,7 +118,9 @@ export function UpcomingPayments({
     if (!creditorReadyByUserId[debt.to_user]) {
       return (
         <span className="shrink-0 text-right text-xs text-zinc-500">
-          {formatMemberLabel(debt.to_user, currentUserId)} must connect Stripe
+          {memberNamesByUserId[debt.to_user] ??
+            formatMemberLabel(debt.to_user, currentUserId)}{" "}
+          must connect Stripe
         </span>
       );
     }
@@ -129,14 +138,14 @@ export function UpcomingPayments({
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div>
       {error && (
-        <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p className="mb-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </p>
       )}
 
-      <ul className="flex flex-col gap-2">
+      <ul className="divide-y divide-zinc-200">
         {debts.map((debt) => {
           const key = `${debt.from_user}-${debt.to_user}-${debt.amount_cents}`;
           const isPending = pendingKey === key;
@@ -144,17 +153,19 @@ export function UpcomingPayments({
           return (
             <li
               key={key}
-              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-100 bg-zinc-50 px-4 py-3"
+              className="flex items-center justify-between gap-3 py-4"
             >
               <div className="min-w-0">
-                <p className="text-sm font-medium text-zinc-900">
+                <p className="text-base font-medium text-zinc-900">
                   {describeDebt(debt)}
                 </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  {formatCents(debt.amount_cents)}
-                </p>
               </div>
-              {renderAction(debt, isPending)}
+              <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                <span className="font-mono text-sm font-semibold tabular-nums text-zinc-900">
+                  {formatCents(debt.amount_cents)}
+                </span>
+                {renderAction(debt, isPending)}
+              </div>
             </li>
           );
         })}

@@ -7,6 +7,23 @@ type InviteButtonProps = {
   groupId: string;
 };
 
+function InviteIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.5 20v-1.25A3.75 3.75 0 0 0 11.75 15h-5A3.75 3.75 0 0 0 3 18.75V20" />
+      <circle cx="9.25" cy="7.25" r="3.25" />
+      <path strokeLinecap="round" d="M18 8v6m3-3h-6" />
+    </svg>
+  );
+}
+
 export function InviteButton({ groupId }: InviteButtonProps) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState<string | null>(null);
@@ -57,9 +74,11 @@ export function InviteButton({ groupId }: InviteButtonProps) {
       <button
         type="button"
         onClick={handleOpen}
-        className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+        aria-label="Invite to group"
+        title="Invite to group"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
       >
-        Invite
+        <InviteIcon />
       </button>
 
       {open && (

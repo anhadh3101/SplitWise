@@ -4,6 +4,23 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { joinGroupAction } from "@/app/groups/actions";
 
+function JoinGroupIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16 20v-1.5A3.5 3.5 0 0 0 12.5 15h-5A3.5 3.5 0 0 0 4 18.5V20" />
+      <circle cx="10" cy="7" r="3" />
+      <path strokeLinecap="round" d="M19 8v6m3-3h-6" />
+    </svg>
+  );
+}
+
 export function JoinGroupButton() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -41,9 +58,11 @@ export function JoinGroupButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
+        aria-label="Join group"
+        title="Join group"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
       >
-        Join group
+        <JoinGroupIcon />
       </button>
 
       {open && (

@@ -9,7 +9,6 @@ import { getGroupBalances, simplifyDebts } from "@/lib/balances";
 import { getExpensesForGroup } from "@/lib/expenses";
 import { getGroupForUser } from "@/lib/groups";
 import { getProfile, getProfilesByIds } from "@/lib/stripe-profile";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 type GroupPageProps = {
@@ -30,6 +29,8 @@ export default async function GroupPage({ params }: GroupPageProps) {
   let upcomingPayments = [];
   let paymentMethodReady = false;
   let creditorReadyByUserId: Record<string, boolean> = {};
+  let paymentMemberNamesByUserId: Record<string, string> = {};
+  let payerNamesByUserId: Record<string, string> = {};
 
   try {
     const [groupResult, expensesResult, balances, currentProfile] =
@@ -52,12 +53,26 @@ export default async function GroupPage({ params }: GroupPageProps) {
           .map((debt) => debt.to_user)
       ),
     ];
-    const creditorProfiles = await getProfilesByIds(creditorIds);
+    const paymentProfiles = await getProfilesByIds([
+      ...new Set(
+        upcomingPayments.flatMap((debt) => [debt.from_user, debt.to_user])
+      ),
+    ]);
     creditorReadyByUserId = Object.fromEntries(
       creditorIds.map((creditorId) => [
         creditorId,
-        creditorProfiles.get(creditorId)?.connect_onboarding_complete ?? false,
+        paymentProfiles.get(creditorId)?.connect_onboarding_complete ?? false,
       ])
+    );
+    paymentMemberNamesByUserId = Object.fromEntries(
+      [...paymentProfiles.entries()].map(([id, profile]) => [id, profile.name])
+    );
+
+    const payerProfiles = await getProfilesByIds([
+      ...new Set(expenses.map((expense) => expense.paid_by)),
+    ]);
+    payerNamesByUserId = Object.fromEntries(
+      [...payerProfiles.entries()].map(([id, profile]) => [id, profile.name])
     );
   } catch {
     notFound();
@@ -70,14 +85,11 @@ export default async function GroupPage({ params }: GroupPageProps) {
   return (
     <PageShell>
       <header className="flex shrink-0 min-w-0 items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link
-            href="/groups"
-            className="shrink-0 text-sm text-zinc-500 transition-colors hover:text-zinc-700"
-          >
-            ← Groups
-          </Link>
+        <div className="flex min-w-0 items-center gap-2">
           <Profile />
+          <span className="shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium capitalize text-zinc-700">
+            {group.role}
+          </span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <AddExpenseButton groupId={group.id} />
@@ -85,42 +97,51 @@ export default async function GroupPage({ params }: GroupPageProps) {
         </div>
       </header>
 
-      <section className="flex min-h-0 flex-1 flex-col gap-4">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
-          <div className="flex min-w-0 items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="truncate text-2xl font-semibold text-zinc-900">
-                {group.name}
-              </h1>
-              <p className="mt-1 text-sm text-zinc-500">
-                {group.role === "owner" ? "You own this group" : "Member"}
-              </p>
+      <section className="flex min-h-0 flex-1 flex-col gap-7 px-1 pt-5 sm:gap-9 sm:pt-8">
+        <div>
+          <h1 className="truncate text-4xl font-semibold tracking-[-0.04em] text-zinc-900 sm:text-5xl">
+            {group.name}
+          </h1>
+        </div>
+
+        {upcomingPayments.length === 0 ? (
+          <div className="flex items-center gap-2.5 border-y border-zinc-200 py-4 text-sm font-medium text-zinc-600">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+            No dues to settle
+          </div>
+        ) : (
+          <div className="border-y border-zinc-200 py-5">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-500">
+              Payment due
+            </h2>
+            <div className="mt-3">
+              <UpcomingPayments
+                groupId={group.id}
+                debts={upcomingPayments}
+                currentUserId={userId}
+                paymentMethodReady={paymentMethodReady}
+                creditorReadyByUserId={creditorReadyByUserId}
+                memberNamesByUserId={paymentMemberNamesByUserId}
+              />
             </div>
-            <span className="shrink-0 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium capitalize text-zinc-700">
-              {group.role}
+          </div>
+        )}
+
+        <div>
+          <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-zinc-500">
+              Expenses
+            </h2>
+            <span className="text-xs font-medium tabular-nums text-zinc-400">
+              {expenses.length}
             </span>
           </div>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-zinc-900">
-            Upcoming payments
-          </h2>
-          <div className="mt-3">
-            <UpcomingPayments
-              groupId={group.id}
-              debts={upcomingPayments}
+          <div>
+            <ExpenseList
+              expenses={expenses}
               currentUserId={userId}
-              paymentMethodReady={paymentMethodReady}
-              creditorReadyByUserId={creditorReadyByUserId}
+              payerNamesByUserId={payerNamesByUserId}
             />
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-zinc-900">Expenses</h2>
-          <div className="mt-3">
-            <ExpenseList expenses={expenses} currentUserId={userId} />
           </div>
         </div>
       </section>

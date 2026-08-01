@@ -8,6 +8,22 @@ type AddExpenseButtonProps = {
   groupId: string;
 };
 
+function ReceiptPlusIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 3.75h12v16.5l-2.25-1.5-1.75 1.5-2-1.5-2 1.5-2-1.5-2 1.5V3.75Z" />
+      <path strokeLinecap="round" d="M9 8.5h3m-3 3h2m5-3v5m2.5-2.5h-5" />
+    </svg>
+  );
+}
+
 export function AddExpenseButton({ groupId }: AddExpenseButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -46,9 +62,11 @@ export function AddExpenseButton({ groupId }: AddExpenseButtonProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+        aria-label="Add expense"
+        title="Add expense"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 transition-colors hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
       >
-        Add expense
+        <ReceiptPlusIcon />
       </button>
 
       {open && (

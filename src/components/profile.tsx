@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useUser } from "@auth0/nextjs-auth0/client";
+import Link from "next/link";
 
 export function Profile() {
   const { user, isLoading } = useUser();
@@ -77,6 +78,29 @@ export function Profile() {
           role="menu"
           className="absolute left-0 top-full z-10 mt-2 min-w-48 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg"
         >
+          <Link
+            href="/groups"
+            role="menuitem"
+            className="flex items-center gap-2 px-4 py-2.5 text-sm text-zinc-700 transition-colors hover:bg-zinc-50"
+            onClick={() => setOpen(false)}
+          >
+            <svg
+              className="h-4 w-4 text-zinc-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m3 10.5 9-7.5 9 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-9Z"
+              />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 21v-6h6v6" />
+            </svg>
+            Home
+          </Link>
           <a
             href="/settings/stripe"
             role="menuitem"
