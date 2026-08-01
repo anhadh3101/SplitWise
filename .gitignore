@@ -27,6 +27,14 @@
 /build
 /dist
 
+# env files (keep .env.example committable for setup docs)
+.env
+.env.*
+!.env.example
+
+# Stripe Projects (local state, vault, and credentials)
+.projects/
+
 # misc
 .DS_Store
 *.pem
@@ -40,11 +48,6 @@ yarn-error.log*
 *.log
 .eslintcache
 
-# env files (keep .env.example committable for setup docs)
-.env
-.env.*
-!.env.example
-
 # deployment
 .vercel
 
@@ -57,12 +60,18 @@ next-env.d.ts
 
 # IDE / editor
 .idea/
+.vscode/
 *.swp
 *.swo
 *~
 
 # Cursor
 .cursor/
+.cursorignore
+
+# local AI / agent tooling
+.agents/
+.claude/
 
 # local tooling / secrets
 .sentryclirc
